@@ -4,6 +4,7 @@ import {
   Auth,
   Cart,
   Checkout,
+  ContactUs,
   Home,
   ProductDetails,
   Products,
@@ -29,6 +30,10 @@ const router = createBrowserRouter([
       {
         path: "products",
         element: <Products />,
+      },
+      {
+        path: "contact",
+        element: <ContactUs />,
       },
       {
         path: "about",

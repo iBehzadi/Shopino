@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import fetchData from "../../Utils/fetchData";
 import { useCartStore } from "../../Store/cartStore";
 import {
@@ -57,11 +57,18 @@ export default function ProductDetails() {
   return (
     <div className="mt-30 mb-20 px-4 sm:px-8 lg:px-12" dir="rtl">
       <div className="mb-8 flex items-center gap-2 text-sm text-gray-500">
-        <span>فروشگاه</span>
+        <Link className="hover:underline" to={"/"}>
+          فروشگاه
+        </Link>
 
         <FiChevronLeft className="text-gray-400" />
 
-        <span>{product.categories?.[0]?.name}</span>
+        <Link
+          className="hover:underline"
+          to={`/products?category=${product.categories?.[0].slug}`}
+        >
+          {product.categories?.[0]?.name}
+        </Link>
 
         <FiChevronLeft className="text-gray-400" />
 

@@ -5,5 +5,16 @@ import Cart from "./Cart";
 import Auth from "./Auth";
 import Profile from "./Profile";
 import About from "./About";
-import Checkout from './Checkout'
-export { Home, Products, ProductDetails, Profile, Cart, Auth, About,Checkout };
+import Checkout from "./Checkout";
+import ContactUs from "./contact-us";
+export {
+  Home,
+  Products,
+  ProductDetails,
+  Profile,
+  Cart,
+  Auth,
+  About,
+  Checkout,
+  ContactUs,
+};

@@ -50,6 +50,7 @@ export default function Navbar() {
     { name: "خانه", path: "/", icon: CiHome },
     { name: "محصولات", path: "/products", icon: RiShoppingBag3Line },
     { name: "درباره ما", path: "/about", icon: MdOutlineContactPhone },
+    { name: "تماس با ما", path: "/contact", icon: MdOutlineContactPhone  },
   ];
 
   return (
