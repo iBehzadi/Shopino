@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { BiShoppingBag, BiMenu, BiX, BiUser } from "react-icons/bi";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCartStore } from "../../Store/cartStore";
@@ -7,16 +7,17 @@ import { ImEnter, ImExit } from "react-icons/im";
 import { CiHome } from "react-icons/ci";
 import { RiShoppingBag3Line } from "react-icons/ri";
 import { MdOutlineContactPhone } from "react-icons/md";
-import { FaChild } from "react-icons/fa";
 import { SlBasketLoaded } from "react-icons/sl";
 import fetchData from "../../Utils/fetchData";
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [search, setSearch] = useState("");
+  //for search results
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
-
   const [isOpen, setIsOpen] = useState(false);
+
   const { user, logout } = useAuthStore();
   const items = useCartStore((state) => state.items);
   const navigate = useNavigate();
@@ -33,11 +34,14 @@ export default function Navbar() {
       setProducts([]);
       return;
     }
+
     setLoading(true);
+
     const sTime = setInterval(async () => {
       const data = await fetchData(
         `products?filters[title][$containsi]=${encodeURIComponent(search)}&populate=*`,
       );
+
       setProducts(data.data);
       setLoading(false);
       clearInterval(sTime);
@@ -50,68 +54,94 @@ export default function Navbar() {
     { name: "خانه", path: "/", icon: CiHome },
     { name: "محصولات", path: "/products", icon: RiShoppingBag3Line },
     { name: "درباره ما", path: "/about", icon: MdOutlineContactPhone },
-    { name: "تماس با ما", path: "/contact", icon: MdOutlineContactPhone  },
+    { name: "تماس با ما", path: "/contact", icon: MdOutlineContactPhone },
   ];
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 px-4 transition-all duration-400 ${scrolled ? "" : "border-b border-b-gray-200 bg-white"}`}
+      className={`fixed top-0 left-0 right-0 z-50 px-3 sm:px-5 transition-all duration-300 border-transparent ${
+        scrolled ? "pt-2" : "bg-white border-b border-gray-100"
+      }`}
     >
+      {/* Desktop Navigation */}
       <div
-        className={`mx-auto flex max-w-7xl  items-center justify-between px-4 py-4 transition-all duration-400 bg-white ${scrolled ? " shadow rounded-2xl backdrop-blur-xl  border-white/10 py-3 my-2 " : "bg-transparent py-5"}`}
+        className={`relative mx-auto max-w-7xl flex items-center justify-between gap-3 px-4 sm:px-6 transition-all duration-300 ${
+          scrolled
+            ? "bg-white/95 backdrop-blur-xl shadow-lg shadow-gray-200/40 rounded-2xl py-3"
+            : "bg-white py-4 sm:py-5"
+        }`}
       >
-        <div className="flex items-center gap-20">
-          {/* logo */}
-          <Link to="/" className="text-2xl font-bold text-blue-600">
-            شاپینو
-          </Link>
+        {/* Logo */}
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-2 text-2xl font-black tracking-tight text-gray-900"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600 text-white shadow-lg shadow-violet-200">
+            <BiShoppingBag className="text-2xl" />
+          </span>
+          <span>شاپینو</span>
+        </Link>
 
-          {/* desktop Menu */}
-          <div className="hidden items-center gap-6 sm:flex ">
-            {navLinks.map((link) => {
-              const Icon = link.icon;
+        {/* Desktop Nav links */}
+        <div className="hidden lg:flex items-center gap-7 xl:gap-9">
+          {navLinks.map((link) => {
+            const Icon = link.icon;
+            const active = location.pathname === link.path;
 
-              return (
-                <Link
-                  to={link.path}
-                  key={link.name}
-                  className="group relative text-gray-700 hover:text-blue-600 flex items-center justify-center gap-1"
-                >
-                  <Icon />
-                  {link.name}
+            return (
+              <Link
+                to={link.path}
+                key={link.name}
+                className={`group relative flex items-center gap-1.5 py-2 text-sm font-semibold transition-colors duration-200 ${
+                  active
+                    ? "text-violet-600"
+                    : "text-gray-600 hover:text-violet-600"
+                }`}
+              >
+                <Icon className="text-lg" />
+                {link.name}
 
-                  <span
-                    className={`absolute left-0 -bottom-1 h-0.5 bg-orange-500 transition-all duration-300 ${
-                      location.pathname === link.path
-                        ? "w-full"
-                        : "w-0 group-hover:w-full"
-                    }`}
-                  />
-                </Link>
-              );
-            })}
-          </div>
+                <span
+                  className={`absolute -bottom-1 right-0 h-0.5 rounded-full bg-violet-600 transition-all duration-300 ${
+                    active ? "w-full" : "w-0 group-hover:w-full"
+                  }`}
+                />
+              </Link>
+            );
+          })}
         </div>
 
-        {/* desktop Actions */}
-        <div className="hidden  items-center gap-4 sm:flex ">
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            type="text"
-            placeholder="جستجو"
-            className="hidden rounded-full w-50 bg-gray-200 transition-all duration-300  px-4 py-2 outline-blue-300 lg:block"
-          />
-          {search.trim() && (
-            <div className="absolute top-20 left-30 z-50 w-80 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
-              {loading ? (
-                <div className="p-5 text-center text-sm text-gray-500">
-                  در حال جستجو...
-                </div>
-              ) : products.length > 0 ? (
-                // show result
-                <>
-                  <div className="max-h-100 overflow-y-auto p-2">
+        {/* Desktop Actions */}
+        <div className="hidden sm:flex items-center gap-3 lg:gap-4">
+          {/* Search */}
+          <div className="relative hidden md:block">
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              type="text"
+              placeholder="جستجو در فروشگاه..."
+              className="w-44 lg:w-52 xl:w-60 rounded-full bg-gray-100 border border-gray-100 py-3 pr-5 pl-10 text-sm text-gray-700 outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-violet-300 focus:bg-white focus:ring-4 focus:ring-violet-50"
+            />
+            {/* search icon */}
+            <svg
+              className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <circle cx="11" cy="11" r="7" strokeWidth="2" />
+              <path d="m16 16 4 4" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+
+            {/* Search Results */}
+            {search.trim() && (
+              <div className="absolute top-14 left-0 z-50 w-80 max-w-[85vw] overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl shadow-gray-200/70">
+                {loading ? (
+                  <div className="p-5 text-center text-sm text-gray-500">
+                    در حال جستجو...
+                  </div>
+                ) : products.length > 0 ? (
+                  <div className="max-h-96 overflow-y-auto p-2">
                     {products.map((product) => {
                       const price =
                         product.discountPrice > 0
@@ -127,9 +157,9 @@ export default function Navbar() {
                             );
                             setSearch("");
                           }}
-                          className="flex cursor-pointer items-center gap-3 rounded-lg p-2 transition hover:bg-gray-50"
+                          className="flex cursor-pointer items-center gap-3 rounded-xl p-3 transition hover:bg-violet-50"
                         >
-                          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white">
+                          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-gray-100 bg-white">
                             <img
                               src={
                                 import.meta.env.VITE_BASE_FILE +
@@ -141,7 +171,7 @@ export default function Navbar() {
                           </div>
 
                           <div className="min-w-0 flex-1">
-                            <h3 className="truncate text-sm font-medium text-gray-800">
+                            <h3 className="truncate text-sm font-semibold text-gray-800">
                               {product.title}
                             </h3>
 
@@ -154,158 +184,228 @@ export default function Navbar() {
                       );
                     })}
                   </div>
-                </>
-              ) : (
-                <div className="p-6 text-center">
-                  <p className="text-sm text-gray-500">محصولی یافت نشد 😕</p>
-                  <p className="mt-1 text-xs text-gray-400">
-                    عبارت دیگری را امتحان کن
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
+                ) : (
+                  <div className="p-6 text-center">
+                    <p className="text-sm text-gray-500">محصولی یافت نشد 😕</p>
+                    <p className="mt-1 text-xs text-gray-400">
+                      عبارت دیگری را امتحان کن
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
+          {/* Cart */}
           <Link
             to="/cart"
-            className="text-xl relative text-gray-700 hover:text-blue-600"
+            className="relative flex h-11 items-center gap-2 rounded-full bg-violet-600 px-4 text-white shadow-md shadow-violet-200 transition hover:bg-violet-700 hover:shadow-lg"
           >
-            <BiShoppingBag />
-            <span className="absolute -top-4 -left-2 text-sm bg-blue-400 rounded-full text-white px-1">
-              {items.length}
+            <BiShoppingBag className="text-xl" />
+            <span className="hidden xl:block text-sm font-semibold">
+              سبد خرید
             </span>
+            {items.length ? (
+              <span className="absolute -top-1 -left-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-white px-1 text-xs font-bold text-violet-600">
+                {items.length}
+              </span>
+            ) : null}
           </Link>
 
+          {/* Profile */}
           <div className="profile">
             {user ? (
-              <div className="group relative flex items-center gap-2">
+              <div className="group relative">
                 <Link
                   to="/profile"
-                  className="text-gray-700 hover:text-blue-600 flex flex-col items-center gap-1"
+                  className="flex items-center gap-2 rounded-full p-2 transition hover:bg-violet-50"
                 >
-                  <BiUser className="text-3xl bg-gray-300 rounded-full p-1 hover:text-white " />
-                  <span className="text-sm text-gray-600 flex items-center gap-1 flex-1">
-                    
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-100 text-violet-600">
+                    <BiUser className="text-2xl" />
+                  </span>
+
+                  <span className="hidden xl:block text-sm font-semibold text-gray-700">
                     {user.username}
                   </span>
                 </Link>
-                <div className="absolute bg-white shadow border border-gray-200 p-2 flex flex-col gap-2 items-center rounded top-15 -left-4 w-30 h-0 opacity-0 invisible group-hover:opacity-100 group-hover:h-auto group-hover:visible transition-all duration-300">
+
+                <div className="invisible absolute left-0 top-full z-50 mt-2 flex w-40 translate-y-2 flex-col gap-2 rounded-2xl border border-gray-100 bg-white p-3 opacity-0 shadow-xl transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                   <Link
                     to="/cart"
-                    className="text-sm flex items-center justify-center py-2 gap-1 cursor-pointer text-white bg-blue-400 w-full rounded hover:scale-105 transition-all duration-300"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 py-2.5 text-sm text-white transition hover:bg-violet-700"
                   >
                     <SlBasketLoaded />
                     سبد خرید
                   </Link>
+
                   <button
-                    className="cursor-pointer text-white bg-red-400 w-full rounded hover:scale-105 transition-all duration-300"
+                    className="w-full rounded-xl bg-red-50 py-2.5 text-sm text-red-500 transition hover:bg-red-100"
                     onClick={() => {
                       logout();
                       navigate("/");
                     }}
                   >
-                    خروج
+                    خروج از حساب
                   </button>
                 </div>
               </div>
             ) : (
               <Link
                 to="/auth"
-                className="group text-sm border text-gray-600 border-gray-300 hover:border-gray-400 rounded p-2 flex items-center gap-2"
+                className="flex items-center gap-2 rounded-full border border-violet-200 px-4 py-2.5 text-sm font-semibold text-violet-600 transition hover:bg-violet-50"
               >
-                <ImEnter className="text-xl group-hover:text-green-600" />
-                <span> ورود / ثبت نام</span>
+                <ImEnter className="text-lg" />
+                <span className="hidden xl:block">ورود / ثبت نام</span>
               </Link>
             )}
           </div>
         </div>
 
-        {/* mobile Menu button */}
-        <button
-          onClick={() => setIsOpen(true)}
-          className="text-3xl text-gray-700 sm:hidden"
-        >
-          <BiMenu />
-        </button>
+        {/* Mobile Actions */}
+        <div className="flex sm:hidden items-center gap-2">
+          <Link
+            to="/cart"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-violet-50 text-violet-600"
+          >
+            <BiShoppingBag className="text-2xl" />
+            <span className="absolute -top-1 -left-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-violet-600 px-1 text-xs text-white">
+              {items.length}
+            </span>
+          </Link>
+
+          <button
+            onClick={() => setIsOpen(true)}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-700 transition hover:bg-violet-100 hover:text-violet-600"
+          >
+            <BiMenu className="text-2xl" />
+          </button>
+        </div>
       </div>
 
+      {/* Mobile Overlay */}
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
-          className="fixed inset-0 bg-black/40 sm:hidden"
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm sm:hidden"
         />
       )}
 
-      {/* mobile sidebar */}
+      {/* Mobile Sidebar */}
       <div
-        className={`fixed right-0 top-0 h-full w-72 bg-white p-6 shadow-xl transition-transform duration-300 sm:hidden ${
+        className={`fixed right-0 top-0 z-50 flex h-full w-80 max-w-[85vw] flex-col bg-white p-6 shadow-2xl transition-transform duration-300 sm:hidden ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        {/* close */}
+        {/* Sidebar Header */}
         <div className="mb-8 flex items-center justify-between">
-          <span className="text-xl font-bold text-blue-600">شاپینو</span>
+          <Link
+            to="/"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-2 text-xl font-black text-gray-900"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600 text-white">
+              <BiShoppingBag className="text-xl" />
+            </span>
+            شاپینو
+          </Link>
+
           <button
             onClick={() => setIsOpen(false)}
-            className="text-3xl text-gray-700"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-red-50 hover:text-red-500"
           >
-            <BiX />
+            <BiX className="text-2xl" />
           </button>
         </div>
 
-        {/* mobile links */}
-        <div className="flex flex-col gap-6">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              to={link.path}
-              onClick={() => setIsOpen(false)}
-              className={`text-lg ${
-                location.pathname === link.path
-                  ? "font-bold text-orange-500"
-                  : "text-gray-700"
-              }`}
-            >
-              {link.name}
-            </Link>
-          ))}
-          <hr />
+        {/* Sidebar User */}
+        {user && (
           <Link
-            to="/cart"
+            to="/profile"
             onClick={() => setIsOpen(false)}
-            className="flex items-center gap-2 text-gray-700"
+            className="mb-6 flex items-center gap-3 rounded-2xl bg-violet-50 p-4"
           >
-            <BiShoppingBag />
-            سبد خرید
-          </Link>
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-violet-100 text-violet-600">
+              <BiUser className="text-2xl" />
+            </span>
 
-          <div>
-            {user ? (
-              <div className="flex flex-col items-start gap-2">
-                <span className="text-gray-700">سلام {user.username}</span>
-                <button
-                  className="cursor-pointer text-red-400 flex items-center gap-2"
-                  onClick={() => {
-                    logout();
-                    navigate("/");
-                    setIsOpen(false);
-                  }}
-                >
-                  <ImExit />
-                  <span> خروج از حساب </span>
-                </button>
-              </div>
-            ) : (
+            <div>
+              <p className="text-xs text-gray-500">خوش آمدید</p>
+              <p className="mt-1 font-bold text-gray-800">{user.username}</p>
+            </div>
+          </Link>
+        )}
+
+        {/* Mobile Links */}
+        <div className="flex flex-col gap-2">
+          {navLinks.map((link) => {
+            const Icon = link.icon;
+            const active = location.pathname === link.path;
+
+            return (
               <Link
-                to="/auth"
-                className="p-2 flex items-center gap-2"
+                key={link.name}
+                to={link.path}
                 onClick={() => setIsOpen(false)}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold transition ${
+                  active
+                    ? "bg-violet-50 text-violet-600"
+                    : "text-gray-600 hover:bg-gray-50"
+                }`}
               >
-                <ImEnter className=" text-gray-700" />
-                <span className="text-sm"> ورود / ثبت نام</span>
+                <Icon className="text-xl" />
+                {link.name}
+
+                {active && (
+                  <span className="mr-auto h-2 w-2 rounded-full bg-violet-600" />
+                )}
               </Link>
-            )}
-          </div>
+            );
+          })}
+        </div>
+
+        <div className="my-6 border-t border-gray-100" />
+
+        {/* Mobile Cart */}
+        <Link
+          to="/cart"
+          onClick={() => setIsOpen(false)}
+          className="flex items-center gap-3 rounded-xl px-4 py-3.5 font-semibold text-gray-600 transition hover:bg-violet-50 hover:text-violet-600"
+        >
+          <BiShoppingBag className="text-xl" />
+          سبد خرید
+          <span className="mr-auto rounded-full bg-violet-100 px-2 py-1 text-xs text-violet-600">
+            {items.length}
+          </span>
+        </Link>
+
+        {/* Mobile Auth */}
+        <div className="mt-3">
+          {user ? (
+            <button
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-3.5 font-semibold text-red-500 transition hover:bg-red-50"
+              onClick={() => {
+                logout();
+                navigate("/");
+                setIsOpen(false);
+              }}
+            >
+              <ImExit className="text-xl" />
+              خروج از حساب
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-3 rounded-xl px-4 py-3.5 font-semibold text-violet-600 transition hover:bg-violet-50"
+            >
+              <ImEnter className="text-xl" />
+              ورود / ثبت نام
+            </Link>
+          )}
+        </div>
+
+        <div className="mt-auto border-t border-gray-100 pt-5 text-center text-xs text-gray-400">
+          فروشگاه اینترنتی شاپینو
         </div>
       </div>
     </nav>
